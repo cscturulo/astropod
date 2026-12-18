@@ -103,8 +103,8 @@ export async function get(context) {
       enclosure: {
         $: {
           url: isFullUrl(episode.data.audioUrl) ? episode.data.audioUrl : astropodConfig.link + episode.data.audioUrl,
-          length: episode.data.size && episode.data.size * 1000000,
-          type: "audio/mpeg",
+          length: episode.data.size && Math.round(episode.data.size * 1000000),
+          type: audioMimeType(episode.data.audioUrl),
         },
       },
       "itunes:duration": episode.data.duration,
@@ -132,4 +132,9 @@ function isFullUrl(urlString) {
   } catch (e) {
     return false;
   }
+}
+// Match enclosure metadata to the actual audio file format.
+function audioMimeType(url) {
+  const extension = new URL(url, "https://example.invalid").pathname.split(".").pop().toLowerCase();
+  return { wav: "audio/wav", ogg: "audio/ogg", opus: "audio/ogg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", flac: "audio/flac" }[extension] || "audio/mpeg";
 }
